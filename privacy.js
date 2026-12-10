@@ -1,0 +1,4 @@
+'use strict';
+const info=document.getElementById('privacyStatus'), remove=document.getElementById('deleteAttempts');
+document.getElementById('privacyBack').onclick=()=>location.href='./';
+(async()=>{try{if(!db)throw Error('Connessione non disponibile');const {data:{user},error}=await db.auth.getUser();if(error||!user){info.textContent='Accedi a Google dalla pagina del gioco per gestire i dati.';return;}info.textContent='Account: '+(user.email||'Google');remove.hidden=false;remove.onclick=async()=>{if(!confirm('Eliminare tutti i tuoi tentativi e le relative risposte?'))return;remove.disabled=true;try{const {error}=await db.from('mission_attempts').delete().eq('user_id',user.id);if(error)throw error;info.textContent='Dati di gioco eliminati.';}catch(e){info.textContent='Errore: '+e.message;}finally{remove.disabled=false;}};}catch(e){info.textContent=e.message;}})();
